@@ -313,10 +313,10 @@ function pick(g){
   const sel=$("gSel");sel.hidden=false;
   sel.innerHTML=`<span class="muted">Seçtiğiniz GTİP</span><div style="font:700 22px Montserrat;margin:4px 0">${esc(S.gtip)}</div><div>${esc(p)}</div>
    <div class="acts"><a class="gbtn pri" id="cpy" href="${TARA}" target="_blank" rel="noopener">GTİP'i kopyala ve TARA'yı aç</a></div>
-   <p class="muted" id="cpyMsg" style="margin:8px 0 0">Güncel vergi oranlarını görmek için: <b>1.</b> Butona basın, GTİP kopyalanır ve Bakanlığın TARA sayfası açılır. <b>2.</b> Arama kutusuna yapıştırın (Ctrl+V, telefonda basılı tutup Yapıştır). <b>3.</b> Güvenlik sorusunu cevaplayıp “Sorgula”ya basın.</p>`;
-  $("cpy").addEventListener("click",()=>{const m=$("cpyMsg");
-    try{navigator.clipboard.writeText(S.gtip).then(()=>{m.insertAdjacentText("afterbegin","✓ "+S.gtip+" kopyalandı. ")},()=>{m.insertAdjacentText("afterbegin","GTİP otomatik kopyalanamadı, TARA'ya elle yazın: "+S.gtip+". ")})}
-    catch(e){m.insertAdjacentText("afterbegin","GTİP otomatik kopyalanamadı, TARA'ya elle yazın: "+S.gtip+". ")}});
+   <p class="muted" id="cpyMsg" style="margin:8px 0 0">Güncel vergi oranlarını görmek için: <b>1.</b> Butona basın, GTİP noktasız olarak (ör. ${esc(S.gtip.replace(/\D/g,""))}) kopyalanır ve Bakanlığın TARA sayfası açılır. <b>2.</b> Arama kutusuna yapıştırın (Ctrl+V, telefonda basılı tutup Yapıştır). <b>3.</b> Güvenlik sorusunu cevaplayıp “Sorgula”ya basın.</p>`;
+  $("cpy").addEventListener("click",()=>{const m=$("cpyMsg"),g=S.gtip.replace(/\D/g,"");
+    try{navigator.clipboard.writeText(g).then(()=>{m.insertAdjacentText("afterbegin","✓ "+g+" kopyalandı. ")},()=>{m.insertAdjacentText("afterbegin","GTİP otomatik kopyalanamadı, TARA'ya elle yazın: "+g+". ")})}
+    catch(e){m.insertAdjacentText("afterbegin","GTİP otomatik kopyalanamadı, TARA'ya elle yazın: "+g+". ")}});
   sel.scrollIntoView({behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth",block:"nearest"});
   calc();
 }
