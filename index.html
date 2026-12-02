@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>İthalat Maliyet Hesaplayıcı | Yiğit Gümrük</title>
+<meta name="description" content="İthalat maliyeti, GTİP arama ve satış fiyatı hesabı. Yiğit Gümrük Müşavirliği'nin ücretsiz aracı.">
+<meta name="theme-color" content="#100e9f">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="favicon.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="Yiğit Gümrük">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/*
+VOICE: a trustworthy customs office's free tool; calm, exact, always one step from contact.
+IDEA: a customs declaration form with numbered boxes, stamped by Yiğit Gümrük.
+PICTURE: the live scenario comparison, big cheapest unit cost beside bars.
+COLOUR and TYPE: brand navy #100e9f, lavender #967fcf, white paper; Montserrat (logo-like caps) + Inter.
+LAYOUT: sticky brand bar, navy input band, result, rates, scenarios, breakdown, services, footer.
+*/
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0c0c1f);--ink:light-dark(#15142a,#ecebf6);--nv:#100e9f;--lv:#967fcf;--lv2:light-dark(#efecfa,#1e1b3f);--grey:light-dark(#62647a,#a6a7bd);--line:light-dark(#dcdbe8,#2d2b4d);--card:light-dark(#f7f6fc,#14132b);--ok:light-dark(#0b7a45,#4fd18d);--warn:light-dark(#a1460a,#f0a060);--wa:#128c4a}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,.brand b{font-family:Montserrat,Inter,sans-serif;font-weight:700;line-height:1.08;text-wrap:balance;margin:0}
+h1{font-size:clamp(32px,5vw,48px)}h2{font-size:clamp(22px,3vw,30px);margin-bottom:6px}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}.wrap{max-width:1240px;margin:auto}
+.bar{position:sticky;top:0;z-index:5;background:#fff;border-bottom:1px solid #e3e1f0;padding:8px max(5vw,16px)}
+.bar .wrap{display:flex;align-items:center;gap:12px;justify-content:space-between}
+.brand{display:flex;align-items:center;gap:10px;color:#100e9f;text-decoration:none}.brand img{height:40px;width:auto}
+.brand b{font-size:clamp(13px,2vw,17px);letter-spacing:.06em}
+a.wa{display:inline-flex;align-items:center;gap:8px;background:var(--wa);color:#fff;font-weight:600;text-decoration:none;border-radius:8px;padding:0 18px;min-height:44px;white-space:nowrap}
+a.wa svg{width:20px;height:20px;flex:none}
+.top{background:var(--nv);color:#fff}.top p{color:#dcd6f7;margin:8px 0 20px;max-width:64ch}
+input,select{font:16px Inter,sans-serif;padding:10px 12px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);min-height:44px;width:100%}
+.top input,.top select{border-color:#fff}
+:focus-visible{outline:3px solid #ffb800;outline-offset:2px}
+.grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+label{display:block;font-size:13px;font-weight:500}label span{display:block;margin-bottom:4px}.top label{color:#dcd6f7}
+.box{border:1px solid var(--line);border-radius:8px;padding:16px;background:var(--card)}
+.no{display:inline-grid;place-items:center;width:28px;height:28px;font:700 14px Montserrat;color:#fff;background:var(--lv);border-radius:4px;margin-right:10px;vertical-align:3px}
+.muted{color:var(--grey);font-size:14px}
+.hero{display:grid;gap:28px;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);align-items:start}
+.big{font:700 clamp(40px,7vw,68px)/1 Montserrat,sans-serif;color:var(--nv);white-space:nowrap}
+:root[data-theme=dark] .big{color:#b9adf0}@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .big{color:#b9adf0}}
+.stamp{display:inline-block;border:2px solid var(--ok);color:var(--ok);font-weight:600;border-radius:6px;padding:2px 10px;transform:rotate(-2deg);margin-top:10px}
+.bars{display:grid;gap:12px;margin-top:12px}.br b{display:block;font-weight:500}.br .t{display:flex;align-items:center;gap:10px}
+.br .f{height:28px;background:var(--nv);border-radius:3px;transition:width .4s}.br.best .f{background:var(--ok)}
+.br .v{white-space:nowrap;font-variant-numeric:tabular-nums}
+.cta{display:flex;gap:16px;align-items:center;justify-content:space-between;flex-wrap:wrap;background:var(--lv2);border-left:5px solid var(--lv);border-radius:8px;padding:16px 18px;margin-top:20px}
+.cta p{margin:0;max-width:60ch}.cta b{display:block;font-size:17px}
+.sc{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(230px,1fr))}.sc .box{display:grid;gap:10px}.sc input.name{font-weight:600}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th:first-child,td:first-child{text-align:left;white-space:normal}
+thead th{font-size:13px;color:var(--grey);font-weight:600}tr.sum td{font-weight:600;border-top:2px solid var(--ink)}
+.rates td input{width:96px;min-height:38px;padding:6px 8px;text-align:right}
+.two{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
+.warn{color:var(--warn);font-weight:500}
+.svc{background:var(--nv);color:#fff}.svc ul{list-style:none;padding:0;margin:18px 0 24px;display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(230px,1fr))}
+.svc li{border:1px solid #3b38c4;border-radius:8px;padding:14px 16px;background:#1714b0}.svc li b{display:block}.svc li span{color:#dcd6f7;font-size:14px}
+.svc p{color:#dcd6f7;max-width:64ch}
+footer{display:grid;gap:24px;grid-template-columns:auto 1fr;align-items:center}
+footer img{width:200px;height:auto;border-radius:6px;background:#fff;padding:8px}
+.scroll{overflow-x:auto}
+.gres{display:grid;gap:14px}.grp{border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.grp h3{margin:0;padding:10px 14px;font:600 15px Inter;background:var(--lv2)}.grp h3 small{display:block;font-weight:400;color:var(--grey);font-size:13px}
+.it{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 14px;border-top:1px solid var(--line)}
+.it code{font:600 15px Inter;color:var(--nv);white-space:nowrap}:root[data-theme=dark] .it code{color:#b9adf0}
+.it .pth{font-size:14px;color:var(--grey)}.it .own{font-size:15px}
+.it button,.gbtn{font:600 14px Inter;min-height:40px;padding:0 14px;border-radius:6px;border:1px solid var(--nv);background:var(--bg);color:var(--nv);cursor:pointer}
+.gbtn.pri{background:var(--nv);color:#fff}.acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+a.gbtn{display:inline-flex;align-items:center;text-decoration:none}
+.more{justify-self:start;margin:4px 14px 12px}
+.float{position:fixed;right:16px;bottom:16px;z-index:6;box-shadow:0 6px 20px rgba(0,0,0,.25)}
+@media(max-width:760px){.hero{grid-template-columns:minmax(0,1fr)}footer{grid-template-columns:1fr}.bar a.wa .lt{display:none}.bar a.wa{padding:0 12px}}
+@media(prefers-reduced-motion:reduce){.br .f{transition:none}}
+</style>
+</head>
+<body>
+<header class="bar"><div class="wrap">
+  <a class="brand" href="#"><img src="logo_mark.jpg" alt="Yiğit Gümrük logosu"><b>YİĞİT GÜMRÜK MÜŞAVİRLİĞİ</b></a>
+  <a class="wa" target="_blank" rel="noopener" href="#"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.3-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5c-.2 0-.4.1-.6.3-.2.2-.8.8-.8 2s.8 2.3 1 2.5c.1.2 1.6 2.5 4 3.5 1.5.6 2 .7 2.8.6.4-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.1-1.2l-.4-.3Z"/></svg><span class="lt">Bize ulaşın</span></a>
+</div></header>
+
+<section class="band top"><div class="wrap">
+  <h1>İthalat Maliyet Hesaplayıcı</h1>
+  <p>Ürününüzün Türkiye'ye geliş maliyetini ve satış fiyatını dört senaryoda karşılaştırın. Yiğit Gümrük Müşavirliği'nin ücretsiz aracıdır. Nihai hesap ve GTİP teyidi için uzmanlarımıza ulaşın.</p>
+  <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr))">
+    <label><span>Ürün (yazın, GTİP adaylarını bulalım)</span><input id="urun" placeholder="Örn. klavye, kağıt torba, tişört" autocomplete="off"></label>
+    <label><span>GTİP (listeden seçin veya biliyorsanız yazın)</span><input id="gtip" placeholder="Örn. 8471.60.60.90.00"></label>
+  </div>
+  <div class="grid" style="margin-top:12px">
+    <label><span>Miktar</span><input id="qty" type="number" min="0" step="any"></label>
+    <label><span>Birim</span><input id="unit"></label>
+    <label><span>Döviz</span><select id="cur"><option>USD</option><option>EUR</option><option>GBP</option><option>CNY</option></select></label>
+    <label><span>Kur (TL)</span><input id="kur" type="number" min="0" step="any"></label>
+  </div>
+  <p class="muted" style="color:#c3bbef;margin:12px 0 0">Açılıştaki rakamlar örnektir. Kendi bilgilerinizi yazın.</p>
+</div></section>
+
+<section class="band" id="gSec" style="padding-bottom:0"><div class="wrap">
+  <h2>GTİP adayları</h2>
+  <p class="muted" id="gInfo">Ürün kutusuna yazdığınızda 2026 Türk Gümrük Tarife Cetveli'nde arama yapılır.</p>
+  <div id="gSel" class="box" hidden style="border-color:var(--ok);margin-bottom:16px"></div>
+  <div id="gRes" class="gres"></div>
+  <div class="cta" id="gCta" hidden><p><b>Hangisi doğru, emin değil misiniz?</b>Tarife tanımları tekniktir ve yanlış GTİP fark vergisi ile ceza demektir. Ürününüzü ve aday GTİP'leri bize gönderin, doğru sınıflandırmayı yapalım.</p><a class="wa" target="_blank" rel="noopener" href="#">Doğru GTİP için danışın</a></div>
+</div></section>
+
+<section class="band"><div class="wrap">
+  <div class="hero">
+    <div>
+      <span class="no">1</span><span class="muted">En düşük birim maliyet (KDV hariç, tahmini)</span>
+      <div class="big" id="best">–</div>
+      <div id="bestName" class="stamp">–</div>
+      <p class="muted" id="bestSale"></p>
+    </div>
+    <div><span class="no">2</span><span class="muted">Senaryolara göre birim maliyet (TL, KDV hariç)</span><div class="bars" id="bars"></div></div>
+  </div>
+  <div class="cta"><p><b>Bu bir ön hesaptır.</b>Kesin maliyet için ürününüzün GTİP'i, menşe belgesi ve güncel ek vergiler kontrol edilmelidir. Nihai hesap için bize ulaşın, hesabınız mesajınıza otomatik eklenir.</p><a class="wa" target="_blank" rel="noopener" href="#">WhatsApp'tan nihai hesap isteyin</a></div>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap">
+  <h2><span class="no">3</span>Vergi oranları</h2>
+  <p class="muted">Ürününüzün menşeine göre gümrük vergisi (GV) ve ilave gümrük vergisi (İGV) oranlarını girin.</p>
+  <p class="warn" id="noRate" hidden>Henüz vergi oranı girmediniz. Sonuçta gümrük vergileri yok sayılıyor.</p>
+  <div class="two">
+    <div class="box">
+      <div class="scroll"><table class="rates"><thead><tr><th>Menşe</th><th>GV %</th><th>İGV %</th></tr></thead><tbody id="rates"></tbody></table></div>
+      <div class="grid" style="margin-top:12px">
+        <label><span>ÖTV %</span><input id="otv" type="number" step="any"></label>
+        <label><span>KDV %</span><input id="kdv" type="number" step="any"></label>
+        <label><span>Antidamping (döviz / birim)</span><input id="ad" type="number" step="any"></label>
+      </div>
+    </div>
+    <div class="cta" style="margin:0;align-content:center"><p><b>GTİP'inizi ya da oranları bilmiyor musunuz?</b>Yanlış GTİP; eksik vergi, ceza ve gecikme demektir. Ürününüzü yazın, GTİP'i ve geçerli oranları sizin için tespit edelim.</p><a class="wa" target="_blank" rel="noopener" href="#">GTİP tespiti için yazın</a></div>
+  </div>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap">
+  <h2><span class="no">4</span>Senaryolar</h2>
+  <p class="muted">Her senaryoda menşeyi, birim fiyatı, toplam navlun ve sigortayı ve kur değişimini ayrı girin.</p>
+  <div class="sc" id="scs"></div>
+  <div class="box" style="margin-top:16px"><b>Ortak giderler ve kâr</b>
+    <div class="grid" style="margin-top:8px">
+      <label><span>Damga vergisi (TL)</span><input id="damga" type="number" step="any"></label>
+      <label><span>Liman, ardiye vb. masraf (TL)</span><input id="mk" type="number" step="any"></label>
+      <label><span>Yurt içi nakliye, müşavirlik vb. (TL)</span><input id="md" type="number" step="any"></label>
+      <label><span>Kâr oranı %</span><input id="kar" type="number" step="any"></label>
+      <label><span>Kâr hesabı</span><select id="kt"><option value="m">Maliyet üzerine kâr</option><option value="s">Satış fiyatı üzerinden marj</option></select></label>
+    </div>
+  </div>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap">
+  <h2><span class="no">5</span>Hesap dökümü</h2>
+  <div class="scroll"><table id="tbl"></table></div>
+  <div class="cta"><p><b>Beyannameden teslimata kadar yanınızdayız.</b>Bu döküm, Yiğit Gümrük Müşavirliği ile çalışmaya başlamanız için iyi bir ön hazırlık. Mesajınıza otomatik eklenir.</p><a class="wa" target="_blank" rel="noopener" href="#">Hesabımı gönder</a></div>
+</div></section>
+
+<section class="band svc"><div class="wrap">
+  <h2>Yiğit Gümrük Müşavirliği ile</h2>
+  <ul>
+    <li><b>İthalat ve ihracat işlemleri</b><span>Beyanname, evrak kontrolü ve işlem takibi</span></li>
+    <li><b>GTİP tespiti</b><span>Doğru sınıflandırma, doğru vergi</span></li>
+    <li><b>Maliyet ön hesabı</b><span>Sipariş vermeden önce gerçek maliyet</span></li>
+    <li><b>Dahilde işleme (DİİB)</b><span>Hammadde ithalatında vergi avantajı</span></li>
+  </ul>
+  <p>WhatsApp ve telefon: <b style="color:#fff;white-space:nowrap">0530 415 47 70</b></p>
+  <a class="wa" target="_blank" rel="noopener" href="#">WhatsApp'tan yazın</a>
+</div></section>
+
+<section class="band"><div class="wrap"><footer>
+  <img src="logo_full.jpg" alt="Yiğit Gümrük Müşavirliği Ltd. Şti. logosu">
+  <div><b>Yiğit Gümrük Müşavirliği Ltd. Şti.</b><br><span class="muted">WhatsApp ve telefon: 0530 415 47 70</span>
+  <p class="muted">Bu araçla yapılan hesaplar tahminidir ve bağlayıcı değildir. Kesin vergiler; ürünün sınıflandırmasına, menşeine, ticaret politikası önlemlerine ve beyanname tarihindeki mevzuata göre belirlenir. Nihai hesap için Yiğit Gümrük Müşavirliği'ne danışınız.</p><p class="muted"><a href="gizlilik.html" style="color:inherit">Gizlilik politikası</a></p></div>
+</footer></div></section>
+
+<a class="wa float" target="_blank" rel="noopener" href="#" aria-label="WhatsApp ile Yiğit Gümrük'e yazın"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Z"/></svg>Bize yazın</a>
+
+<script>
+{
+const PHONE="905304154770";
+let CAND=[];
+const MEN=["Çin","AB (ATR/EUR.1 ile)","AB (belgesiz)","ABD","Diğer"];
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fmt=(n,d=2)=>isFinite(n)?n.toLocaleString("tr-TR",{minimumFractionDigits:d,maximumFractionDigits:d}):"–";
+const num=v=>{const x=parseFloat(String(v).replace(",","."));return isFinite(x)?x:0};
+const DEF={urun:"",gtip:"",qty:500,unit:"adet",cur:"USD",kur:42.5,otv:0,kdv:20,ad:0,damga:0,mk:5000,md:7500,kar:30,kt:"m",
+ rates:{"Çin":["",""],"AB (ATR/EUR.1 ile)":["",""],"AB (belgesiz)":["",""],"ABD":["",""],"Diğer":["",""]},
+ sc:[{n:"Çin – deniz yolu",m:"Çin",p:12,f:400,k:0},{n:"Çin – hava kargo",m:"Çin",p:12,f:1200,k:0},
+     {n:"AB menşeli (ATR/EUR.1)",m:"AB (ATR/EUR.1 ile)",p:16,f:500,k:0},{n:"Çin – kur %10 artarsa",m:"Çin",p:12,f:400,k:10}]};
+let S=null;try{S=JSON.parse(localStorage.getItem("yg-ima-v1"))}catch(e){}
+if(!S||!S.sc)S=structuredClone(DEF);
+const save=()=>{try{localStorage.setItem("yg-ima-v1",JSON.stringify(S))}catch(e){}};
+const FIELDS=["urun","gtip","qty","unit","cur","kur","otv","kdv","ad","damga","mk","md","kar","kt"];
+for(const f of FIELDS){$(f).value=S[f];$(f).addEventListener("input",()=>{S[f]=$(f).value;calc()})}
+
+$("rates").innerHTML=MEN.map((m,i)=>`<tr><td>${esc(m)}</td><td><input type="number" step="any" data-r="${i}" data-k="0" placeholder="0" aria-label="${esc(m)} GV"></td><td><input type="number" step="any" data-r="${i}" data-k="1" placeholder="0" aria-label="${esc(m)} İGV"></td></tr>`).join("");
+for(const inp of $("rates").querySelectorAll("input"))inp.value=S.rates[MEN[inp.dataset.r]][inp.dataset.k];
+$("rates").addEventListener("input",e=>{const t=e.target;if(!t.dataset.r)return;S.rates[MEN[t.dataset.r]][t.dataset.k]=t.value;calc()});
+
+$("scs").innerHTML=S.sc.map((s,i)=>`<div class="box">
+ <input class="name" data-i="${i}" data-f="n" aria-label="Senaryo adı">
+ <label><span>Menşe</span><select data-i="${i}" data-f="m">${MEN.map(m=>`<option>${esc(m)}</option>`).join("")}</select></label>
+ <label><span>Birim fiyat (döviz)</span><input type="number" step="any" data-i="${i}" data-f="p"></label>
+ <label><span>Navlun + sigorta toplam (döviz)</span><input type="number" step="any" data-i="${i}" data-f="f"></label>
+ <label><span>Kur değişimi %</span><input type="number" step="any" data-i="${i}" data-f="k"></label></div>`).join("");
+for(const el of $("scs").querySelectorAll("[data-i]"))el.value=S.sc[el.dataset.i][el.dataset.f];
+$("scs").addEventListener("input",e=>{const t=e.target;if(t.dataset.i===undefined)return;S.sc[t.dataset.i][t.dataset.f]=t.value;calc()});
+
+function one(s){
+  const q=num(S.qty),kur=num(S.kur)*(1+num(s.k)/100),r=S.rates[s.m]||[0,0];
+  const fat=q*num(s.p)*kur,nav=num(s.f)*kur,cif=fat+nav,gv=cif*num(r[0])/100,igv=cif*num(r[1])/100,ad=num(S.ad)*q*kur;
+  const otv=(cif+gv+igv+ad)*num(S.otv)/100,dm=num(S.damga),mk=num(S.mk),md=num(S.md);
+  const mat=cif+gv+igv+ad+otv+dm+mk,kdv=mat*num(S.kdv)/100,cost=mat+md,u=q?cost/q:0,kr=num(S.kar)/100;
+  const sale=S.kt==="s"?(kr<1?u/(1-kr):0):u*(1+kr);
+  return{fat,nav,cif,gv,igv,ad,otv,dm,mk,md,mat,kdv,cost,u,sale,inc:fat?cost/fat-1:0,kur};
+}
+function waText(R){
+  const L=["Merhaba Yiğit Gümrük, İthalat Maliyet Hesaplayıcı'dan yazıyorum.",
+   "Ürün: "+(S.urun.trim()||"belirtilmedi"),"GTİP: "+(S.gtip.trim()||"bilmiyorum"),
+   ...(!S.gtip.trim()&&CAND.length?["Sitede çıkan GTİP adayları: "+CAND.slice(0,5).join(", ")]:[]),
+   `Miktar: ${S.qty} ${S.unit}`,"Döviz/kur: "+S.cur+" / "+S.kur,"Tahmini birim maliyetler (KDV hariç):"];
+  S.sc.forEach((s,i)=>L.push(`- ${s.n} (${s.m}, birim fiyat ${s.p} ${S.cur}): ${fmt(R[i].u)} TL`));
+  L.push("Nihai maliyet hesabı ve GTİP teyidi istiyorum.");
+  return "https://wa.me/"+PHONE+"?text="+encodeURIComponent(L.join("\n"));
+}
+function calc(){
+  const R=S.sc.map(one),ix=R.reduce((b,r,i)=>r.u>0&&(b<0||r.u<R[b].u)?i:b,-1);
+  $("best").textContent=ix<0?"–":fmt(R[ix].u)+" TL";
+  $("bestName").textContent=ix<0?"Veri girin":S.sc[ix].n;
+  $("bestSale").textContent=ix<0?"":`Önerilen satış fiyatı ${fmt(R[ix].sale)} TL + KDV · ${S.unit||"birim"} başına`;
+  const mx=Math.max(...R.map(r=>r.u),1);
+  $("bars").innerHTML=R.map((r,i)=>`<div class="br${i===ix?" best":""}"><b>${esc(S.sc[i].n)}</b><div class="t"><div class="f" style="width:${Math.max(2,r.u/mx*78)}%"></div><span class="v">${fmt(r.u)}</span></div></div>`).join("");
+  const used=new Set(S.sc.map(s=>s.m));
+  $("noRate").hidden=[...used].some(m=>num(S.rates[m][0])||num(S.rates[m][1]));
+  const rows=[["Kullanılan kur","kur",4],["Fatura bedeli","fat"],["Navlun + sigorta","nav"],["Gümrük kıymeti","cif"],["Gümrük vergisi","gv"],["İlave gümrük vergisi","igv"],["Antidamping","ad"],["ÖTV","otv"],["Damga vergisi","dm"],["Liman, ardiye vb.","mk"],["KDV matrahı","mat"],["İthalat KDV'si (indirilebilir)","kdv"],["Yurt içi nakliye, müşavirlik vb.","md"],["Toplam maliyet, KDV hariç","cost",2,1],["Faturaya göre artış","inc",-1],["Birim maliyet, KDV hariç","u",2,1],["Satış fiyatı, KDV hariç","sale",2,1]];
+  $("tbl").innerHTML=`<thead><tr><th>TL</th>${S.sc.map(s=>`<th>${esc(s.n)}</th>`).join("")}</tr></thead><tbody>`+
+   rows.map(([l,k,d=2,b])=>`<tr${b?' class="sum"':""}><td>${l}</td>${R.map(r=>`<td>${d<0?"%"+fmt(r[k]*100,1):fmt(r[k],d)}</td>`).join("")}</tr>`).join("")+"</tbody>";
+  const href=waText(R);for(const a of document.querySelectorAll("a.wa"))a.href=href;
+  save();
+}
+calc();
+
+/* ---------- GTİP arama ---------- */
+const TARA="https://uygulama.gtb.gov.tr/TARA";
+const nz=s=>String(s||"").replace(/İ/g,"i").replace(/I/g,"ı").toLowerCase()
+  .replace(/[çğıöşü]/g,c=>({"ç":"c","ğ":"g","ı":"i","ö":"o","ş":"s","ü":"u"}[c])).replace(/[^a-z0-9]+/g," ").trim();
+const SYN=[["dizustu bilgisayar","portatif otomatik bilgi"],["laptop","portatif otomatik bilgi"],["notebook","portatif otomatik bilgi"],
+ ["dizustu","portatif otomatik bilgi"],["bilgisayar","otomatik bilgi islem"],["cep telefonu","akilli telefon"],["fare","mouse"],
+ ["hali","halilar"],["led","isik yayan diyot"],["mont","anorak"],["buzdolabi","buzdolap"],["camasir makinesi","camasir yikama"],
+ ["tencere","mutfak esya"],["tava","mutfak esya"],["nevresim","yatak carsaf"],["drone","insansiz"],["powerbank","lityum iyon"],
+ ["gunes paneli","fotovoltaik"],["t shirt","tisort"],["tshirt","tisort"],["poset","torba"],["kumas","mensucat"],
+ ["sarj aleti","statik konvert"],["adaptor","statik konvert"],["koli","oluklu kagit"]];
+const fmtG=g=>g.replace(/^(\d{4})(\d{2})(\d{2})(\d{2})(\d{2})$/,"$1.$2.$3.$4.$5");
+let T=null,SN=null,HN=null,tq=0,shown=null;
+const gInfo=$("gInfo");
+async function loadT(){
+  if(T)return T;
+  gInfo.textContent="Tarife cetveli yükleniyor…";
+  try{const r=await fetch("tarife.json");T=await r.json();}catch(e){gInfo.textContent="Tarife cetveli yüklenemedi. Sayfayı yenileyin veya bize yazın.";throw e}
+  SN=T.s.map(s=>" "+nz(s)+" ");HN={};for(const k in T.h)HN[k]=" "+nz(T.s[T.h[k][0]])+" ";
+  return T;
+}
+function search(q){
+  let n=" "+nz(q)+" ";
+  for(const [a,b] of SYN)n=n.replace(" "+a+" "," "+b+" ");
+  const toks=n.trim().split(" ").filter(t=>t.length>1||/\d/.test(t));
+  if(!toks.length)return[];
+  const digits=q.replace(/[\s.]/g,"");
+  if(/^\d{2,12}$/.test(digits))return T.i.filter(x=>x[0].startsWith(digits)).slice(0,400).map(x=>({x,s:10}));
+  const out=[],short=s=>s.trim().split(" ").length<=3?2:0;let best=0;
+  for(const x of T.i){
+    const d=SN[x[3]],p=x[2],last=p.length?SN[p[p.length-1]]:"",h=HN[x[1]];let s=0,m=0;
+    for(const t of toks){const k=" "+t;
+      if(d.includes(k)){s+=5+short(d);m++}else if(last.includes(k)){s+=5+short(last);m++}
+      else if(p.some(i=>SN[i].includes(k))){s+=2;m++}else if(h.includes(k)){s+=1;m++}}
+    if(m&&m>=best){if(m>best){best=m;out.length=0}out.push({x,s})}
+  }
+  out.missing=best<toks.length?toks.length-best:0;
+  return out;
+}
+function render(res,q){
+  const box=$("gRes");shown=res;
+  if(!q){box.innerHTML="";$("gCta").hidden=true;gInfo.textContent="Ürün kutusuna yazdığınızda 2026 Türk Gümrük Tarife Cetveli'nde arama yapılır.";CAND=[];calc();return}
+  const G=new Map();for(const r of res){const k=r.x[1];if(!G.has(k))G.set(k,{k,best:0,items:[]});const g=G.get(k);g.items.push(r);g.best=Math.max(g.best,r.s)}
+  const groups=[...G.values()].sort((a,b)=>b.best-a.best||b.items.length-a.items.length).slice(0,8);
+  for(const g of groups)g.items.sort((a,b)=>b.s-a.s||a.x[0].localeCompare(b.x[0]));
+  CAND=groups.flatMap(g=>g.items.slice(0,1)).map(r=>fmtG(r.x[0]));
+  gInfo.textContent=res.length?(res.missing?"Yazdığınız kelimelerin hepsi tarife metninde geçmiyor, en çok eşleşenler gösteriliyor. ":"")+`“${q}” için ${res.length} GTİP bulundu, ${G.size} tarife pozisyonunda. En ilgili ${groups.length} pozisyon gösteriliyor.`:`“${q}” için sonuç bulunamadı. Daha genel bir kelime deneyin (ör. “kutu”, “kablo”) ya da bize yazın.`;
+  $("gCta").hidden=false;
+  box.innerHTML=groups.map((g,gi)=>{const h=T.h[g.k];return `<div class="grp"><h3>${esc(g.k)} · ${esc(T.s[h[0]].replace(/:$/,""))}<small>Fasıl ${h[1]}: ${esc(T.toc[h[1]]||"")}</small></h3>`+
+    g.items.slice(0,5).map(r=>item(r.x)).join("")+(g.items.length>5?`<button class="gbtn more" data-more="${gi}">${g.items.length-5} GTİP daha göster</button>`:"")+`</div>`}).join("");
+  box._groups=groups;calc();
+}
+function item(x){
+  const p=x[2].map(i=>T.s[i].replace(/:$/,"")).join(" › ");
+  return `<div class="it"><div><code>${fmtG(x[0])}</code> <span class="own">${esc(T.s[x[3]])}</span>${p?`<div class="pth">${esc(p)}</div>`:""}${x[4]?`<div class="pth">Ölçü birimi: ${esc(x[4])}</div>`:""}</div><button data-pick="${x[0]}">Seç</button></div>`;
+}
+$("gRes").addEventListener("click",e=>{
+  const m=e.target.closest("[data-more]");
+  if(m){const g=$("gRes")._groups[+m.dataset.more];m.insertAdjacentHTML("beforebegin",g.items.slice(5,60).map(r=>item(r.x)).join(""));m.remove();return}
+  const b=e.target.closest("[data-pick]");if(b)pick(b.dataset.pick);
+});
+function pick(g){
+  const x=T.i.find(i=>i[0]===g);if(!x)return;
+  S.gtip=fmtG(g);$("gtip").value=S.gtip;
+  const h=T.h[x[1]],p=[T.s[h[0]],...x[2].map(i=>T.s[i]),T.s[x[3]]].map(s=>s.replace(/:$/,"")).join(" › ");
+  const sel=$("gSel");sel.hidden=false;
+  sel.innerHTML=`<span class="muted">Seçtiğiniz GTİP</span><div style="font:700 22px Montserrat;margin:4px 0">${esc(S.gtip)}</div><div>${esc(p)}</div>
+   <div class="acts"><a class="gbtn pri" id="cpy" href="${TARA}" target="_blank" rel="noopener">GTİP'i kopyala ve TARA'yı aç</a></div>
+   <p class="muted" id="cpyMsg" style="margin:8px 0 0">Güncel vergi oranlarını görmek için: <b>1.</b> Butona basın, GTİP kopyalanır ve Bakanlığın TARA sayfası açılır. <b>2.</b> Arama kutusuna yapıştırın (Ctrl+V, telefonda basılı tutup Yapıştır). <b>3.</b> Güvenlik sorusunu cevaplayıp “Sorgula”ya basın.</p>`;
+  $("cpy").addEventListener("click",()=>{const m=$("cpyMsg");
+    try{navigator.clipboard.writeText(S.gtip).then(()=>{m.insertAdjacentText("afterbegin","✓ "+S.gtip+" kopyalandı. ")},()=>{m.insertAdjacentText("afterbegin","GTİP otomatik kopyalanamadı, TARA'ya elle yazın: "+S.gtip+". ")})}
+    catch(e){m.insertAdjacentText("afterbegin","GTİP otomatik kopyalanamadı, TARA'ya elle yazın: "+S.gtip+". ")}});
+  sel.scrollIntoView({behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth",block:"nearest"});
+  calc();
+}
+$("urun").addEventListener("input",()=>{
+  const q=$("urun").value.trim(),my=++tq;
+  if(q.length<2){render([], "");return}
+  setTimeout(async()=>{if(my!==tq)return;try{await loadT()}catch(e){return}if(my!==tq)return;render(search(q),q)},220);
+});
+if(S.urun&&S.urun.trim().length>=2)loadT().then(()=>render(search(S.urun.trim()),S.urun.trim())).catch(()=>{});
+}
+</script>
+<script>if("serviceWorker" in navigator&&location.protocol==="https:"){addEventListener("load",()=>{navigator.serviceWorker.register("sw.js").catch(()=>{})})}</script>
+</body>
+</html>
